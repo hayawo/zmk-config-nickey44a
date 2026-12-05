@@ -1,0 +1,12 @@
+description: Over BLE, send at most one pointer report per connection interval (deltas are summed, not dropped)
+compatible: "zmk,input-processor-ble-pacer"
+include: ip_zero_param.yaml
+properties:
+  input-device:
+    type: phandle
+    required: true
+    description: Pad device, used to inject the zero-value sync that flushes a pending remainder.
+  margin-us:
+    type: int
+    default: 1000
+    description: Extra time added to the connection interval between reports.

@@ -151,3 +151,14 @@ BTN_1がホストへ出ないことも確認する。
 Deep Sleepでは起動時の既存RST処理を利用する。新たなsleep hookはない。
 保持中のBLE切断・peripheral再起動でUPが届かなかった場合の状態復旧は、
 この設定では追加していない。接続断を伴うケースは通常ドラッグと分けて確認する。
+
+## BLE のカーソル遅延 (原因と対策)
+
+ログ (2026-12) で確認: TPS43 は約 13 ms ごと (約 76 回/秒) に報告するが、ホストの BLE 接続間隔が
+15 ms だと 1 秒に約 66 回しか送れない。ZMK のマウス送信キュー (20 件) が埋まり、
+`Consumer message queue full` 警告とともに 1 件ごとに最大 100 ms 待つため、カーソルが指に遅れる。
+
+対策: 右の tps43_listener の最後に `zmk,input-processor-ble-pacer` (tps43_ble_pacer) を置き、
+BLE 出力中は「接続間隔 + 1 ms」に 1 回だけ送る。間の移動量は合算するので失われない。
+これで不要になった press-and-hold (hold-time 10 秒) の回避策は外した。
+ログ版では接続間隔が変わるたびに `BLE to-host ... interval` を INF で出す。
