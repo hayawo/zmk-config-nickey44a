@@ -154,6 +154,6 @@ static int ble_pacer_init(const struct device *dev) {
 static const struct zmk_input_processor_driver_api api = {.handle_event = handle_event};
 
 DEVICE_DT_INST_DEFINE(0, ble_pacer_init, NULL, &ble_pacer_data_0, &ble_pacer_config_0,
-                      POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &api);
+                      APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY, &api);
 
 #endif
