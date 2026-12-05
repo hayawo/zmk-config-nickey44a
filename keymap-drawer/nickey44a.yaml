@@ -106,7 +106,7 @@ layers:
   - {t: ▽, type: trans}
   - OUT USB
   - OUT BLE
-  - {t: ▽, type: trans}
+  - '&ind_con'
   - {t: ▽, type: trans}
   - '&studio_unlock'
   - {t: ▽, type: trans}
