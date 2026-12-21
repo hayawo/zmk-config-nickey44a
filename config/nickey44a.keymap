@@ -7,6 +7,7 @@
 //   左: Win(内側) / Alt Space SYMBOL(親指)
 //   右: /(内側) / BS Enter, タップ=GRAVE(半角/全角) 長押し=FUNC_NUM(親指)
 // H 長押し=ARROW。
+// Esc + Q の同時押しで Alt+` (IME 切替、BASE のみ)。
 // BT_CLR は誤爆で接続が切れるため割り当てていない。
 //   ペアリング情報を消したいときは settings_reset を左右に書き込む
 //   (全プロファイルと左右間の接続が消えるので、書き戻して再ペアリング)。
@@ -27,6 +28,20 @@
 };
 
 / {
+    combos {
+        compatible = "zmk,combos";
+
+        // Esc + Q: Alt+` (IME 切替)。BASE のみ。
+        // 文字の連打で誤爆しにくいよう、直前 150ms にキー入力があったときは発動しない。
+        combo_ime {
+            timeout-ms = <40>;
+            require-prior-idle-ms = <150>;
+            key-positions = <0 1>;
+            bindings = <&kp LA(GRAVE)>;
+            layers = <0>;
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
