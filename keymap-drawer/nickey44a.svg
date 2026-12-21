@@ -314,6 +314,10 @@ path.combo {
 <a href="#FUNC_NUM">
 <text x="0" y="24" class="key hold layer-activator"><tspan style="font-size: 88%">FUNC_NUM</tspan></text>
 </a></g>
+<g class="combo combopos-0">
+<rect rx="6" ry="6" x="42" y="15" width="28" height="26" class="combo"/>
+<text x="56" y="28" class="combo tap">Alt+`</text>
+</g>
 </g>
 </g>
 <g transform="translate(30, 280)" class="layer-SYMBOL">

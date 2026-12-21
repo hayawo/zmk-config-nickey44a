@@ -180,3 +180,7 @@ layers:
   - ''
   - ''
   - ''
+combos:
+- p: [0, 1]
+  k: Alt+`
+  l: [BASE]
