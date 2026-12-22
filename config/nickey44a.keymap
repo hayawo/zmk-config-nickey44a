@@ -28,6 +28,19 @@
 };
 
 / {
+    behaviors {
+        // 会社の仮想 PC (リモートデスクトップ) 対策。&kp LA(GRAVE) のように修飾キーと
+        // キーを同じ瞬間に送ると、接続先で Alt と ` が別々に届くことがある。
+        // Alt を押す → 30ms 待つ → キーを押して離す → 30ms 待つ → Alt を離す、と順に送る。
+        ime_toggle: ime_toggle {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&macro_press &kp LALT>, <&macro_tap &kp GRAVE>, <&macro_release &kp LALT>;
+        };
+    };
+
     combos {
         compatible = "zmk,combos";
 
@@ -37,7 +50,7 @@
             timeout-ms = <40>;
             require-prior-idle-ms = <150>;
             key-positions = <0 1>;
-            bindings = <&kp LA(GRAVE)>;
+            bindings = <&ime_toggle>;
             layers = <0>;
         };
     };
