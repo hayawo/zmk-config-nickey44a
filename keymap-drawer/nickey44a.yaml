@@ -182,5 +182,5 @@ layers:
   - ''
 combos:
 - p: [0, 1]
-  k: Alt+`
+  k: '&ime_toggle'
   l: [BASE]
