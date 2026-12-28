@@ -8,3 +8,6 @@ add_subdirectory(modules/zmk-input-processor-pad-modes)
 # expects ZMK's headers (drivers/behavior.h, zmk/*.h) on the global include
 # path, as on ZMK main. ZMK v0.3 keeps them private to the app target.
 zephyr_include_directories(${APPLICATION_SOURCE_DIR}/include)
+
+# iOS mode: turns the IOS layer on for chosen Bluetooth profiles (see Kconfig).
+target_sources_ifdef(CONFIG_MKB_HOST_MODE app PRIVATE src/host_mode.c)

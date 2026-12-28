@@ -133,14 +133,14 @@
         map = <INPUT_BTN_1 INPUT_BTN_2>;
     };
 
-    /* SYMBOL (layer 1) held: once the finger moves, hold the left button
+    /* SYMBOL (layer 2) held: once the finger moves, hold the left button
      * until SYMBOL is released, even across finger lifts (drag). Taps and
      * two-finger taps are unaffected. */
     tps43_layer_drag: tps43_layer_drag {
         compatible = "zmk,input-processor-layer-drag";
         #input-processor-cells = <0>;
         input-device = <&tps43>;
-        layer = <1>;
+        layer = <2>;
         button-code = <INPUT_BTN_0>;
         touch-code = <INPUT_BTN_TOUCH>;
         move-threshold = <4>;
@@ -176,9 +176,9 @@
                            <&tps43_three_finger>, <&tps43_ble_pacer>;
 
         symbol_layer {
-            layers = <1>;
+            layers = <2>;
             process-next;
-            /* Layer 1: the two-finger tap becomes a middle click instead of a
+            /* Layer 2: the two-finger tap becomes a middle click instead of a
              * right click, and a two-finger left/right swipe is back/forward
              * instead of horizontal scroll (the drag itself is tps43_layer_drag). */
             input-processors = <&right_middle_click_mapper>, <&right_symbol_swipe>;
