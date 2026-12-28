@@ -1,0 +1,20 @@
+# Host mode: turn a keymap layer on automatically for chosen Bluetooth profiles.
+
+config MKB_HOST_MODE
+    bool "Turn the IOS layer on while chosen Bluetooth profiles are in use"
+    default y
+    depends on ZMK_BLE && (!ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL)
+
+if MKB_HOST_MODE
+
+config MKB_HOST_MODE_LAYER_NAME
+    string "display-name of the layer to turn on"
+    default "IOS"
+
+config MKB_HOST_MODE_PROFILES
+    hex "Bit mask of Bluetooth profiles (BT_SEL numbers) that use the layer"
+    default 0xa
+    help
+      Bit n set means BT_SEL n turns the layer on. 0xa is BT_SEL 1 and BT_SEL 3.
+
+endif

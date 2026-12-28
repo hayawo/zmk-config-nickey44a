@@ -7,7 +7,10 @@
 //   左: Win(内側) / Alt Space SYMBOL(親指)
 //   右: /(内側) / BS Enter, タップ=GRAVE(半角/全角) 長押し=FUNC_NUM(親指)
 // H 長押し=ARROW。
-// Q + L の同時押しで Alt+` (IME 切替、BASE のみ)。
+// Q + L の同時押しで IME 切替 (Windows は Alt+`、iOS モードは Ctrl+Space)。
+// iOS モード: BT 1 (iPad) と BT 3 (iPhone) に接続している間は IOS レイヤーが自動で有効になる
+//   (src/host_mode.c と Kconfig の MKB_HOST_MODE_PROFILES で設定)。USB 接続中や他の BT では無効。
+//   左 Ctrl → Cmd、ARROW の Home / End → Cmd+← / Cmd+→ (iPadOS は Home / End で行頭・行末に動かないため)。
 // BT_CLR は誤爆で接続が切れるため割り当てていない。
 //   ペアリング情報を消したいときは settings_reset を左右に書き込む
 //   (全プロファイルと左右間の接続が消えるので、書き戻して再ペアリング)。
@@ -15,7 +18,16 @@
 //   左手内側キーはトラックパッド改造で使えなくなるため避けている。
 // トラックボールが無いため SIDE48 の MOUSE / FUNCTION / SPARE レイヤーは省略。
 //
-// レイヤー: 0 BASE / 1 SYMBOL / 2 FUNC_NUM / 3 ARROW
+// レイヤー: 0 BASE / 1 IOS / 2 SYMBOL / 3 FUNC_NUM / 4 ARROW / 5 IOS_AR
+// IOS は BASE のすぐ上に置き、SYMBOL などを押しているときはそちらが優先されるようにしている。
+// IOS_AR は IOS と ARROW が両方有効なときだけ有効になる (conditional layer)。
+
+#define BASE 0
+#define IOS 1
+#define SYMBOL 2
+#define FUNC_NUM 3
+#define ARROW 4
+#define IOS_AR 5
 
 &mt {
     flavor = "balanced";
@@ -44,14 +56,32 @@
     combos {
         compatible = "zmk,combos";
 
-        // Q + L: Alt+` (IME 切替)。BASE のみ。
+        // Q + L: IME 切替。BASE (Windows: Alt+`) と IOS (Ctrl+Space) のみ。
+        // コンボは「いちばん上の有効なレイヤー」で判定されるので、モードごとに分けている。
         // 文字の連打で誤爆しにくいよう、直前 150ms にキー入力があったときは発動しない。
         combo_ime {
             timeout-ms = <40>;
             require-prior-idle-ms = <150>;
             key-positions = <1 2>;
             bindings = <&ime_toggle>;
-            layers = <0>;
+            layers = <BASE>;
+        };
+
+        combo_ime_ios {
+            timeout-ms = <40>;
+            require-prior-idle-ms = <150>;
+            key-positions = <1 2>;
+            bindings = <&kp LC(SPACE)>;
+            layers = <IOS>;
+        };
+    };
+
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+
+        ios_arrow {
+            if-layers = <IOS ARROW>;
+            then-layer = <IOS_AR>;
         };
     };
 
@@ -62,9 +92,20 @@
             display-name = "BASE";
             bindings = <
 &kp ESC           &kp Q  &kp L  &kp U  &kp COMMA     &kp PERIOD                                &kp F      &kp W        &kp R  &kp Y  &kp P    &kp EQUAL
-&kp LEFT_CONTROL  &kp E  &kp I  &kp A  &kp O         &kp MINUS                                 &kp K      &kp T        &kp N  &kp S  &lt 3 H  &kp SQT
+&kp LEFT_CONTROL  &kp E  &kp I  &kp A  &kp O         &kp MINUS                                 &kp K      &kp T        &kp N  &kp S  &lt ARROW H  &kp SQT
 &kp LSHFT         &kp Z  &kp X  &kp C  &kp V         &kp SEMICOLON  &kp LEFT_WIN    &kp SLASH  &kp G      &kp D        &kp M  &kp J  &kp B    &kp NON_US_BACKSLASH
-                                       &kp LEFT_ALT  &kp SPACE      &mo 1           &kp BSPC   &kp ENTER  &lt 2 GRAVE
+                                       &kp LEFT_ALT  &kp SPACE      &mo SYMBOL           &kp BSPC   &kp ENTER  &lt FUNC_NUM GRAVE
+            >;
+        };
+
+        // iOS モード (BT 1 / BT 3 接続中に自動で有効)。▽ は BASE と同じ。
+        layer_ios {
+            display-name = "IOS";
+            bindings = <
+&trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+&kp LEFT_GUI  &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+&trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans        &trans
+                                                        &trans        &trans        &trans        &trans        &trans        &trans
             >;
         };
 
@@ -95,6 +136,17 @@
 &trans      &none  &none  &none  &none   &none                         &none  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &none  &none
 &trans      &none  &none  &none  &none   &none  &none           &none  &none  &none           &none           &none            &none  &none
                                  &trans  &none  &kp LEFT_GUI    &none  &none  &none
+            >;
+        };
+
+        // iOS モードで ARROW を押している間: Home / End を Cmd+← / Cmd+→ に
+        layer_ios_ar {
+            display-name = "IOS_AR";
+            bindings = <
+&trans         &trans         &trans         &trans         &trans         &trans         &trans         &kp LG(LEFT)   &trans         &kp LG(RIGHT)  &trans         &trans
+&trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
+&trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans         &trans
+                                                            &trans         &trans         &trans         &trans         &trans         &trans
             >;
         };
     };
